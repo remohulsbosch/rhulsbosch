@@ -2,12 +2,54 @@ import streamlit as st
 import json
 import os
 from datetime import datetime
+import secrets
+import string
 
 
 BOOKING_BLUE = "#003580"
 BOOKING_LIGHT_BLUE = "#0071c2"
 BOOKING_YELLOW = "#febb02"
 BOOKING_WHITE = "#ffffff"
+
+TOKENS_FILE = "tokens.json"
+RESPONSES_FILE = "responses.json"
+
+
+def load_json(path):
+    if os.path.exists(path):
+        with open(path, "r") as f:
+            return json.load(f)
+    return []
+
+
+def save_json(path, data):
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2)
+
+
+def get_tokens():
+    return load_json(TOKENS_FILE)
+
+
+def mark_token_used(token):
+    tokens = get_tokens()
+    for t in tokens:
+        if t["token"] == token:
+            t["used"] = True
+    save_json(TOKENS_FILE, tokens)
+
+
+def is_token_valid(token):
+    tokens = get_tokens()
+    for t in tokens:
+        if t["token"] == token and not t["used"]:
+            return True
+    return False
+
+
+# Get token from URL query params
+params = st.query_params
+token = params.get("token", None)
 
 st.markdown(f"""
 <style>
@@ -87,6 +129,21 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+# Validate token
+if not token:
+    st.error("No survey token provided. Please use the unique link you received.")
+    st.stop()
+
+if not is_token_valid(token):
+    tokens = get_tokens()
+    token_exists = any(t["token"] == token for t in tokens)
+    if token_exists:
+        st.warning("This survey link has already been used. You can only submit once. Thank you!")
+    else:
+        st.error("Invalid survey link. Please use the unique link you received.")
+    st.stop()
+
+# Show survey
 st.markdown("### 📋 Workshop Program Overview")
 
 program_data = {
@@ -257,14 +314,11 @@ with st.form("survey_form"):
                 "future_use": q13,
             }
 
-            responses_file = "responses.json"
-            responses = []
-            if os.path.exists(responses_file):
-                with open(responses_file, "r") as f:
-                    responses = json.load(f)
+            responses = load_json(RESPONSES_FILE)
             responses.append(response)
-            with open(responses_file, "w") as f:
-                json.dump(responses, f, indent=2)
+            save_json(RESPONSES_FILE, responses)
+
+            mark_token_used(token)
 
             st.success("Thank you for your feedback! Your response has been recorded. 🎉")
             st.balloons()
