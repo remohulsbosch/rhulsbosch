@@ -2,7 +2,7 @@ import streamlit as st
 import json
 import os
 
-st.set_page_config(page_title="Vibe Coding Lab - Results", page_icon="📊", layout="centered")
+
 
 BOOKING_BLUE = "#003580"
 BOOKING_LIGHT_BLUE = "#0071c2"
