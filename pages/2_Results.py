@@ -109,8 +109,7 @@ def calc_brainstorm_pcts(responses):
     vague = sum(1 for r in responses if r.get("brainstorm_helpful") == "It was too vague")
     return round((agree / len(responses)) * 100), round((vague / len(responses)) * 100)
 
-
-
+def calc_yes_pct(responses, key):
     """Calculate percentage of 'Yes' responses (Yes=100%, Partially=50%, No=0%)."""
     if not responses:
         return 0

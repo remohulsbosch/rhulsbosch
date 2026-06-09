@@ -83,7 +83,7 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-ADMIN_PASSWORD = "vibecodelab2026"
+ADMIN_PASSWORD = st.secrets.get("admin_password", "vibecodelab2026")
 
 password = st.text_input("Enter admin password:", type="password")
 
